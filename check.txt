@@ -1,0 +1,223 @@
+PS C:\projects\qr_quiz> npm run dev
+
+> qr_quiz@0.1.0 dev
+> next dev
+
+▲ Next.js 16.5.0 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://172.20.160.1:3000
+- Environments: .env.local
+✓ Ready in 826ms
+✓ Running next.config.ts took 66ms
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+
+[browser] ./src/components/quiz/QuizArena.tsx:21:1
+Error: Export recordSingleAnswer doesn't exist in target module
+  19 |   ClientQuestion,
+  20 | } from '@/types/quiz';
+> 21 | import {
+     | ^^^^^^^
+> 22 |   finalizeQuizAttempt,
+     | ^^^^^^^^^^^^^^^^^^^^^^
+> 23 |   getAttemptReview,
+     | ^^^^^^^^^^^^^^^^^^^
+> 24 |   recordSingleAnswer,
+     | ^^^^^^^^^^^^^^^^^^^^^
+> 25 | } from '@/actions/quiz.actions';
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  26 | import TickTimer from './TickTimer';
+  27 |
+  28 | interface QuizArenaProps {
+
+The export recordSingleAnswer was not found in module [project]/src/actions/quiz.actions.ts [app-client] (ecmascript).
+Did you mean to import evaluateStepAnswer?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+Import traces:
+  Client Component Browser:
+    ./src/components/quiz/QuizArena.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/components/quiz/QuizArena.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+[browser] ./src/components/quiz/QuizArena.tsx:21:1
+Error: Export recordSingleAnswer doesn't exist in target module
+  19 |   ClientQuestion,
+  20 | } from '@/types/quiz';
+> 21 | import {
+     | ^^^^^^^
+> 22 |   finalizeQuizAttempt,
+     | ^^^^^^^^^^^^^^^^^^^^^^
+> 23 |   getAttemptReview,
+     | ^^^^^^^^^^^^^^^^^^^
+> 24 |   recordSingleAnswer,
+     | ^^^^^^^^^^^^^^^^^^^^^
+> 25 | } from '@/actions/quiz.actions';
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  26 | import TickTimer from './TickTimer';
+  27 |
+  28 | interface QuizArenaProps {
+
+The export recordSingleAnswer was not found in module [project]/src/actions/quiz.actions.ts [app-ssr] (ecmascript).
+Did you mean to import evaluateStepAnswer?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+Import traces:
+  Client Component Browser:
+    ./src/components/quiz/QuizArena.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/components/quiz/QuizArena.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+[browser] ./src/components/quiz/QuizArena.tsx:21:1
+Error: Export recordSingleAnswer doesn't exist in target module
+  19 |   ClientQuestion,
+  20 | } from '@/types/quiz';
+> 21 | import {
+     | ^^^^^^^
+> 22 |   finalizeQuizAttempt,
+     | ^^^^^^^^^^^^^^^^^^^^^^
+> 23 |   getAttemptReview,
+     | ^^^^^^^^^^^^^^^^^^^
+> 24 |   recordSingleAnswer,
+     | ^^^^^^^^^^^^^^^^^^^^^
+> 25 | } from '@/actions/quiz.actions';
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  26 | import TickTimer from './TickTimer';
+  27 |
+  28 | interface QuizArenaProps {
+
+The export recordSingleAnswer was not found in module [project]/src/actions/quiz.actions.ts [app-client] (ecmascript).
+Did you mean to import evaluateStepAnswer?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+Import traces:
+  Client Component Browser:
+    ./src/components/quiz/QuizArena.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/components/quiz/QuizArena.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+[browser] ./src/components/quiz/QuizArena.tsx:21:1
+Error: Export recordSingleAnswer doesn't exist in target module
+  19 |   ClientQuestion,
+  20 | } from '@/types/quiz';
+> 21 | import {
+     | ^^^^^^^
+> 22 |   finalizeQuizAttempt,
+     | ^^^^^^^^^^^^^^^^^^^^^^
+> 23 |   getAttemptReview,
+     | ^^^^^^^^^^^^^^^^^^^
+> 24 |   recordSingleAnswer,
+     | ^^^^^^^^^^^^^^^^^^^^^
+> 25 | } from '@/actions/quiz.actions';
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  26 | import TickTimer from './TickTimer';
+  27 |
+  28 | interface QuizArenaProps {
+
+The export recordSingleAnswer was not found in module [project]/src/actions/quiz.actions.ts [app-ssr] (ecmascript).
+Did you mean to import evaluateStepAnswer?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+Import traces:
+  Client Component Browser:
+    ./src/components/quiz/QuizArena.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/components/quiz/QuizArena.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+[browser] ./src/components/quiz/QuizArena.tsx:21:1
+Error: Export recordSingleAnswer doesn't exist in target module
+  19 |   ClientQuestion,
+  20 | } from '@/types/quiz';
+> 21 | import {
+     | ^^^^^^^
+> 22 |   finalizeQuizAttempt,
+     | ^^^^^^^^^^^^^^^^^^^^^^
+> 23 |   getAttemptReview,
+     | ^^^^^^^^^^^^^^^^^^^
+> 24 |   recordSingleAnswer,
+     | ^^^^^^^^^^^^^^^^^^^^^
+> 25 | } from '@/actions/quiz.actions';
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  26 | import TickTimer from './TickTimer';
+  27 |
+  28 | interface QuizArenaProps {
+
+The export recordSingleAnswer was not found in module [project]/src/actions/quiz.actions.ts [app-client] (ecmascript).
+Did you mean to import evaluateStepAnswer?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+Import traces:
+  Client Component Browser:
+    ./src/components/quiz/QuizArena.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/components/quiz/QuizArena.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+[browser] ./src/components/quiz/QuizArena.tsx:21:1
+Error: Export recordSingleAnswer doesn't exist in target module
+  19 |   ClientQuestion,
+  20 | } from '@/types/quiz';
+> 21 | import {
+     | ^^^^^^^
+> 22 |   finalizeQuizAttempt,
+     | ^^^^^^^^^^^^^^^^^^^^^^
+> 23 |   getAttemptReview,
+     | ^^^^^^^^^^^^^^^^^^^
+> 24 |   recordSingleAnswer,
+     | ^^^^^^^^^^^^^^^^^^^^^
+> 25 | } from '@/actions/quiz.actions';
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  26 | import TickTimer from './TickTimer';
+  27 |
+  28 | interface QuizArenaProps {
+
+The export recordSingleAnswer was not found in module [project]/src/actions/quiz.actions.ts [app-ssr] (ecmascript).
+Did you mean to import evaluateStepAnswer?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+Import traces:
+  Client Component Browser:
+    ./src/components/quiz/QuizArena.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component Browser]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/components/quiz/QuizArena.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Client Component SSR]
+    ./src/components/quiz/QuizEntryFlow.tsx [Server Component]
+    ./src/app/quiz/[quizId]/page.tsx [Server Component]
+ GET /admin/quizzes 200 in 2.5s (next.js: 1642ms, proxy.ts: 301ms, application-code: 575ms)
