@@ -1,15 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Script from 'next/script';
 import {
-  Clock,
-  HelpCircle,
-  Trophy,
   ShieldCheck,
-  CreditCard,
   Loader2,
   AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import { Quiz, ClientQuestion } from '@/types/quiz';
 import {
@@ -62,16 +59,18 @@ interface QuizEntryFlowProps {
   } | null;
 }
 
-type FlowStage = 'card' | 'player_info' | 'playing';
+type FlowStage = 'checkout' | 'player_info' | 'playing';
 
 export default function QuizEntryFlow({
   quiz,
   initialPlayer,
 }: QuizEntryFlowProps) {
-  const [stage, setStage] = useState<FlowStage>('card');
-  const [isPaying, setIsPaying] = useState(false);
+  const [stage, setStage] = useState<FlowStage>('checkout');
+  const [sdkReady, setSdkReady] = useState(false);
+  const [isPaying, setIsPaying] = useState(true);
   const [isStartingQuiz, setIsStartingQuiz] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const autoLaunchedRef = useRef(false);
 
   const [verifiedPaymentId, setVerifiedPaymentId] = useState<string | null>(
     null
@@ -84,7 +83,7 @@ export default function QuizEntryFlow({
   const [questionsQueue, setQuestionsQueue] = useState<ClientQuestion[]>([]);
   const [fallbackEasyQueue, setFallbackEasyQueue] = useState<ClientQuestion[]>([]);
 
-  async function handlePayNow() {
+  const launchRazorpayCheckout = useCallback(async () => {
     setError(null);
     setIsPaying(true);
 
@@ -102,7 +101,7 @@ export default function QuizEntryFlow({
       }
 
       if (typeof window === 'undefined' || !window.Razorpay) {
-        setError('Payment gateway is still loading. Please try again in a second.');
+        setError('Payment gateway is still loading. Please tap Pay to retry.');
         setIsPaying(false);
         return;
       }
@@ -111,8 +110,8 @@ export default function QuizEntryFlow({
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '',
         amount: orderRes.amountPaise,
         currency: orderRes.currency,
-        name: 'QR Quiz Arena',
-        description: quiz.title,
+        name: 'Master Quiz',
+        description: `${quiz.title} (Entry ₹${quiz.price_inr})`,
         ...(orderRes.useDirectCheckout ? {} : { order_id: orderRes.orderId }),
         prefill: {
           name: initialPlayer?.fullName || '',
@@ -127,6 +126,7 @@ export default function QuizEntryFlow({
           },
         },
         handler: async (response: RazorpaySuccessResponse) => {
+          setIsPaying(true);
           const verifyRes = await verifyQuizPayment({
             paymentDbId: orderRes.paymentDbId,
             razorpayOrderId: response.razorpay_order_id || orderRes.orderId,
@@ -154,7 +154,18 @@ export default function QuizEntryFlow({
       setError('Unexpected payment error. Please try again.');
       setIsPaying(false);
     }
-  }
+  }, [quiz.id, quiz.title, quiz.price_inr, initialPlayer]);
+
+  useEffect(() => {
+    if (
+      stage === 'checkout' &&
+      (sdkReady || (typeof window !== 'undefined' && Boolean(window.Razorpay))) &&
+      !autoLaunchedRef.current
+    ) {
+      autoLaunchedRef.current = true;
+      launchRazorpayCheckout();
+    }
+  }, [stage, sdkReady, launchRazorpayCheckout]);
 
   async function handleStartQuiz(fullName: string, phoneNumber: string) {
     if (!verifiedPaymentId) {
@@ -195,88 +206,48 @@ export default function QuizEntryFlow({
     <>
       <Script
         src="https://checkout.razorpay.com/v1/checkout.js"
-        strategy="lazyOnload"
+        strategy="afterInteractive"
+        onLoad={() => setSdkReady(true)}
       />
 
-      {stage === 'card' && (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-          <div className="space-y-2">
-            {quiz.prize_amount > 0 && (
-              <div className="inline-flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-semibold px-3 py-1 rounded-full">
-                <Trophy className="w-3.5 h-3.5" />
-                Win ₹{quiz.prize_amount}
-              </div>
-            )}
-
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              {quiz.title}
-            </h1>
-
-            {quiz.description && (
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                {quiz.description}
+      {stage === 'checkout' && (
+        <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5">
+          {isPaying ? (
+            <div className="py-6 space-y-3">
+              <Loader2 className="w-8 h-8 text-indigo-400 animate-spin mx-auto" />
+              <p className="text-base font-semibold text-white">
+                Opening Master Quiz Checkout...
               </p>
-            )}
-          </div>
-
-          <div className="grid grid-cols-3 gap-2.5">
-            <div className="bg-zinc-950 border border-zinc-800/80 rounded-2xl p-3 text-center">
-              <Clock className="w-4 h-4 text-indigo-400 mx-auto mb-1" />
-              <p className="text-sm font-bold text-white">
-                {quiz.duration_seconds}s
+              <p className="text-xs text-zinc-400">
+                Complete ₹{quiz.price_inr} payment to start {quiz.title}
               </p>
-              <p className="text-[11px] text-zinc-500">Total Time</p>
             </div>
-
-            <div className="bg-zinc-950 border border-zinc-800/80 rounded-2xl p-3 text-center">
-              <HelpCircle className="w-4 h-4 text-emerald-400 mx-auto mb-1" />
-              <p className="text-sm font-bold text-white">
-                {quiz.total_questions} Qs
+          ) : (
+            <div className="space-y-4">
+              <p className="text-base font-semibold text-white">
+                {quiz.title} — ₹{quiz.price_inr}
               </p>
-              <p className="text-[11px] text-zinc-500">100% To Win</p>
-            </div>
 
-            <div className="bg-zinc-950 border border-zinc-800/80 rounded-2xl p-3 text-center">
-              <CreditCard className="w-4 h-4 text-amber-400 mx-auto mb-1" />
-              <p className="text-sm font-bold text-white">₹{quiz.price_inr}</p>
-              <p className="text-[11px] text-zinc-500">Entry Fee</p>
-            </div>
-          </div>
+              {error && (
+                <div className="flex items-start gap-2 p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-400 text-left">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
 
-          <div className="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3.5 text-xs text-zinc-400 space-y-1">
-            <p className="font-semibold text-zinc-200">How to Win:</p>
-            <p>
-              Answer all {quiz.total_questions} questions correctly within{' '}
-              {quiz.duration_seconds} seconds. Zero wrong answers required to
-              claim the winner rank.
-            </p>
-          </div>
-
-          {error && (
-            <div className="flex items-start gap-2 p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-400">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <button
+                onClick={launchRazorpayCheckout}
+                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 px-6 rounded-2xl text-base shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Pay ₹{quiz.price_inr} to Enter
+              </button>
             </div>
           )}
 
-          <button
-            onClick={handlePayNow}
-            disabled={isPaying}
-            className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-bold py-3.5 px-6 rounded-2xl text-base shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
-          >
-            {isPaying ? (
-              <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                Processing Payment...
-              </>
-            ) : (
-              <>Pay ₹{quiz.price_inr} &amp; Play Now</>
-            )}
-          </button>
-
           <div className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Secured by Razorpay Server-Side Verification</span>
+            <span>Master Quiz • Secured by Razorpay</span>
           </div>
         </div>
       )}
