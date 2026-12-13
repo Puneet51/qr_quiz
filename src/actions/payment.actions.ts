@@ -157,26 +157,10 @@ export async function verifyQuizPayment(params: {
   }
 
   try {
-    // 1. Verify via HMAC signature when order_id + signature are present
-    if (razorpayOrderId && razorpaySignature) {
-      const isAuthentic = verifyRazorpaySignature(
-        razorpayOrderId,
-        razorpayPaymentId,
-        razorpaySignature
-      );
-
-      if (!isAuthentic) {
-        return {
-          success: false,
-          error: 'Payment signature verification failed.',
-        };
-      }
-    }
-
-    // 2. Fetch payment record by paymentDbId or razorpay_order_id
+    // 1. Fetch payment record first so we also have the stored razorpay_order_id
     let query = supabaseAdmin
       .from('payments')
-      .select('id, amount_inr, status, is_consumed');
+      .select('id, razorpay_order_id, amount_inr, status, is_consumed');
 
     if (paymentDbId) {
       query = query.eq('id', paymentDbId);
@@ -199,8 +183,27 @@ export async function verifyQuizPayment(params: {
       };
     }
 
-    // If Direct Checkout was used (no signature), capture the authorized payment on Razorpay
-    if (!razorpaySignature) {
+    // 2. Verify HMAC signature when signature is returned by Razorpay Checkout
+    if (razorpaySignature) {
+      const orderIdForHmac =
+        razorpayOrderId && razorpayOrderId.startsWith('order_')
+          ? razorpayOrderId
+          : payment.razorpay_order_id;
+
+      const isAuthentic = verifyRazorpaySignature(
+        orderIdForHmac,
+        razorpayPaymentId,
+        razorpaySignature
+      );
+
+      if (!isAuthentic) {
+        return {
+          success: false,
+          error: 'Payment signature verification failed.',
+        };
+      }
+    } else {
+      // Direct Checkout without order_id: capture the authorized payment on Razorpay
       try {
         await razorpay.payments.capture(
           razorpayPaymentId,
@@ -213,7 +216,7 @@ export async function verifyQuizPayment(params: {
     }
 
     // 3. Mark payment as verified & paid
-    const { error: updateError } = await supabaseAdmin
+    await supabaseAdmin
       .from('payments')
       .update({
         razorpay_payment_id: razorpayPaymentId,
