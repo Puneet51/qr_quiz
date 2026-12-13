@@ -157,7 +157,7 @@ export async function verifyQuizPayment(params: {
   }
 
   try {
-    // 1. Fetch payment record first so we also have the stored razorpay_order_id
+    // 1. Fetch payment record from Supabase
     let query = supabaseAdmin
       .from('payments')
       .select('id, razorpay_order_id, amount_inr, status, is_consumed');
@@ -183,15 +183,19 @@ export async function verifyQuizPayment(params: {
       };
     }
 
-    // 2. Verify HMAC signature when signature is returned by Razorpay Checkout
-    if (razorpaySignature) {
-      const orderIdForHmac =
-        razorpayOrderId && razorpayOrderId.startsWith('order_')
-          ? razorpayOrderId
-          : payment.razorpay_order_id;
+    const expectedPaise = Math.round(Number(payment.amount_inr) * 100);
 
+    // 2. Verify HMAC signature if a real Razorpay order_id (order_...) was used
+    const realOrderId =
+      razorpayOrderId && razorpayOrderId.startsWith('order_')
+        ? razorpayOrderId
+        : payment.razorpay_order_id?.startsWith('order_')
+          ? payment.razorpay_order_id
+          : null;
+
+    if (realOrderId && razorpaySignature) {
       const isAuthentic = verifyRazorpaySignature(
-        orderIdForHmac,
+        realOrderId,
         razorpayPaymentId,
         razorpaySignature
       );
@@ -202,20 +206,32 @@ export async function verifyQuizPayment(params: {
           error: 'Payment signature verification failed.',
         };
       }
-    } else {
-      // Direct Checkout without order_id: capture the authorized payment on Razorpay
-      try {
-        await razorpay.payments.capture(
-          razorpayPaymentId,
-          Math.round(Number(payment.amount_inr) * 100),
-          'INR'
-        );
-      } catch (capErr) {
-        console.warn('Razorpay capture note:', capErr);
-      }
     }
 
-    // 3. Mark payment as verified & paid
+    // 3. Authoritative server-to-server check with Razorpay Payments API
+    const rzpPayment = await razorpay.payments.fetch(razorpayPaymentId);
+
+    if (!rzpPayment || Number(rzpPayment.amount) < expectedPaise) {
+      return {
+        success: false,
+        error: 'Paid amount does not match quiz entry fee.',
+      };
+    }
+
+    if (rzpPayment.status === 'authorized') {
+      await razorpay.payments.capture(
+        razorpayPaymentId,
+        expectedPaise,
+        'INR'
+      );
+    } else if (rzpPayment.status !== 'captured') {
+      return {
+        success: false,
+        error: `Payment not completed (status: ${rzpPayment.status}).`,
+      };
+    }
+
+    // 4. Mark payment as verified & paid in Supabase
     await supabaseAdmin
       .from('payments')
       .update({
@@ -225,7 +241,8 @@ export async function verifyQuizPayment(params: {
       .eq('id', payment.id);
 
     return { success: true, paymentDbId: payment.id };
-  } catch {
+  } catch (err: unknown) {
+    console.error('Payment verification error:', err);
     return { success: false, error: 'Server error verifying payment.' };
   }
 }

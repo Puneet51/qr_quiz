@@ -129,7 +129,7 @@ export default function QuizEntryFlow({
         handler: async (response: RazorpaySuccessResponse) => {
           const verifyRes = await verifyQuizPayment({
             paymentDbId: orderRes.paymentDbId,
-            razorpayOrderId: response.razorpay_order_id || orderRes.orderId,
+            razorpayOrderId: response.razorpay_order_id,
             razorpayPaymentId: response.razorpay_payment_id,
             razorpaySignature: response.razorpay_signature,
           });
